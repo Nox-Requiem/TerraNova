@@ -1,0 +1,14 @@
+Background sounds in Terra Nova
+
+Recordings, as they come with the program Blanket (https://github.com/rafaelmardojai/blanket),
+cut, evened out and made to repeat without a gap for Solarium, whose timer this was:
+
+- rain.ogg: from a recording by alex36917, https://freesound.org/people/alex36917/sounds/524605/
+  Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/ (changed as above)
+- river.ogg: from a recording by gluckose, https://freesound.org/people/gluckose/sounds/333987/ (CC0)
+- crackle.ogg: partly from a recording by ezwa, https://soundbible.com/1543-Fireplace.html (public domain)
+- night.ogg: from a recording by Lisa Redfern, https://soundbible.com/2083-Crickets-Chirping-At-Night.html (public domain)
+- forest.ogg: the birds are from a recording by kvgarlic, https://freesound.org/people/kvgarlic/sounds/156826/ (CC0)
+
+Made by Solarium's tools/sounds.py: white noise, the fire, the extra cracks in the crackling
+fire, the leaves and wind in the forest, the owls, the bells and the heartbeat.

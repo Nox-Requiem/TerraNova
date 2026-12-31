@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	appVersion  = "0.1.0"
+	appVersion  = "0.2.0"
 	firstPort   = 48001
 	folder      = "TerraNovaBoard" // of the settings; "TerraNova" is Solarium's, from when that had this name
 	windowTitle = "Terra Nova · Board"
@@ -92,14 +92,16 @@ func main() {
 	if !a.store {
 		go a.watchUpdates()
 	}
+	go a.clock.run()
 	if *noWindow {
-		fmt.Println(a.ticket())
+		fmt.Println(a.ticket(""))
 	} else {
-		if openWindow(a.ticket(), profile) != nil {
+		if openWindow(a.ticket(""), profile) != nil {
 			os.Remove(sesFile)
 			stopWith("Terra Nova couldn't open its window. It needs Microsoft Edge (part of Windows) or Google Chrome.")
 		}
-		watchWindow(*dir)
+		a.profile = profile
+		watchWindow(a.frames)
 	}
 	seen := filepath.Join(*dir, "last-version")
 	if b, _ := os.ReadFile(seen); string(b) != appVersion {
@@ -162,7 +164,7 @@ func handOver(sesFile, profile string, noWindow bool) bool {
 		return false
 	}
 	if v.Open {
-		if h := findWindow(isOurs); h != 0 {
+		if h := findWindow(isPage("main")); h != 0 {
 			raise(h)
 		}
 	} else if !noWindow {

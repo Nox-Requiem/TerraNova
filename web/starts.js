@@ -1,9 +1,9 @@
 /* What a new board starts with, and the ready-made lists for bringing out an app.
    Checked against Google's and Microsoft's own pages in December 2026. */
 const LANES = [["To-Do"], ["Doing"], ["Done", "done"], ["Daydream", "dream"]];
-const TAGS = [["Google Play", "#5fb98a"], ["Microsoft Store", "#6aa5e8"], ["Fix", "#d9786c"], ["Idea", "#b592dc"]];
+const OLD_TAGS = {"Google Play": "#5fb98a", "Microsoft Store": "#6aa5e8", "Fix": "#d9786c", "Idea": "#b592dc"};
 const LISTS = {
-  play: {n: "Google Play release", tag: "Google Play", cards: [
+  play: {n: "Google Play release", tag: "Google Play", color: "#5fb98a", cards: [
     ["Build a signed app bundle (.aab)", "Google Play takes an .aab for new apps, not an .apk. Keep the signing key somewhere safe, with a copy.", ["Raise versionCode", "Build the .aab", "Try it on a real phone"]],
     ["Check the target API level", "Google asks for a recent Android version, and raises it every year.\nhttps://developer.android.com/google/play/requirements/target-sdk"],
     ["Take out the app's own updater", "An app from Google Play may only be updated by Google Play.", ["No downloads of a new version", "Remove REQUEST_INSTALL_PACKAGES", "Ask for no permission the app doesn't need"]],
@@ -13,7 +13,7 @@ const LISTS = {
     ["Fill in App content in the Play Console", "", ["Data safety", "Content rating", "Target audience", "Ads", "How reviewers can sign in, if they need to"]],
     ["Closed test with 12 testers", "For personal accounts made after 13 November 2023: at least 12 people who stay opted in for 14 days in a row.\nhttps://support.google.com/googleplay/android-developer/answer/14151465", ["Make the list of testers", "Send them the link", "Wait 14 days", "Write down what they said"]],
     ["Apply for production, then release", "The button appears in the Play Console after the closed test."]]},
-  store: {n: "Microsoft Store release", tag: "Microsoft Store", cards: [
+  store: {n: "Microsoft Store release", tag: "Microsoft Store", color: "#6aa5e8", cards: [
     ["Open a Microsoft developer account", "Free for individuals. Once is enough for all your apps.\nhttps://learn.microsoft.com/windows/apps/publish/get-started"],
     ["Reserve the app's name", "In Partner Center. Do this early: a name can only be taken once."],
     ["Pack the app as MSIX", "The Store signs an MSIX for you, free. An EXE or MSI installer needs a certificate you pay for.\nhttps://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options", ["Use the identity from Partner Center", "Icons in every size", "Install it and try it on this PC"]],

@@ -7,14 +7,17 @@
 <meta name="theme-color" content="#0b0a10">
 <link rel="icon" href="icon-256.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="focus.css">
 </head>
-<body>
+<body data-page="main" data-view="board">
 <canvas id="sky" aria-hidden="true"></canvas><canvas id="live" aria-hidden="true"></canvas>
 <header>
   <h1><img src="earth.webp" width="42" height="42" alt="">Terra Nova</h1>
   <nav id="views" aria-label="Projects"></nav>
   <div id="tools">
     <input id="find" type="search" placeholder="Search" aria-label="Search your cards" autocomplete="off" spellcheck="false">
+    <button id="b-timer" type="button" aria-pressed="false" title="Focus timer" aria-label="Focus timer"><span></span></button>
+    <button id="b-stats" class="ic" type="button" aria-pressed="false" title="Statistics" aria-label="Statistics"></button>
     <button id="b-side" class="ic" type="button" aria-pressed="true" title="To-do list and notes" aria-label="To-do list and notes"></button>
     <button id="b-look" class="ic" type="button" title="Themes" aria-label="Themes"></button>
     <button id="b-set" class="ic" type="button" title="Settings" aria-label="Settings"></button>
@@ -27,12 +30,38 @@
     <section class="sheet" id="notes"><h2>Notes to self</h2><form><textarea rows="2" maxlength="5000" placeholder="Write yourself a note" aria-label="Write yourself a note"></textarea></form><ul id="noted"></ul><p class="foot"><span></span><button type="button" class="quiet">Clear all</button></p></section>
   </aside>
 </div>
+<section id="focus" aria-label="Focus timer"></section>
+<section id="stats" aria-label="Statistics">
+  <div class="fbar"><h2>Statistics</h2><span class="fgap"></span><button class="fq" id="toggl-open" type="button">Time from Toggl</button></div>
+  <div class="filters">
+    <div class="seg" role="group" aria-label="How much to show"><button type="button" data-span="week">Week</button><button type="button" data-span="month">Month</button><button type="button" data-span="year">Year</button><button type="button" data-span="all">All years</button></div>
+    <div class="when"><button class="ic" id="prev" type="button" aria-label="Earlier"></button><b id="period"></b><button class="ic" id="next" type="button" aria-label="Later"></button></div>
+    <label class="ftick"><input type="checkbox" id="as-table"> As a table</label>
+  </div>
+  <section class="shero"><div><strong id="total"></strong><span id="total-label"></span></div><dl id="facts"></dl></section>
+  <p id="note"></p>
+  <section class="scard"><h3 id="days-title"></h3><div id="days"></div></section>
+  <div class="pair"><section class="scard" id="hours-card"><h3>Time of day</h3><div id="hours"></div></section><section class="scard" id="projects-card"><h3>By project</h3><div id="st-projects"></div></section></div>
+</section>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+<dialog id="toggl" class="small" aria-labelledby="toggl-title">
+  <h2 id="toggl-title">Time from Toggl</h2>
+  <p>In Toggl Track, open Reports, choose the Detailed report and a year, and export it as CSV. Then choose the files here, several at once if you like, or drop them on this window. The same file twice does no harm: nothing counts double.</p>
+  <ul id="got"></ul>
+  <div class="row"><button id="toggl-drop" class="quiet" type="button" hidden>Remove it all</button><span class="fgap"></span><button id="toggl-close" class="quiet" type="button">Done</button><button id="toggl-pick" class="go" type="button">Choose files</button></div>
+  <input id="toggl-files" type="file" accept=".csv,.json,.txt" multiple hidden>
+</dialog>
 <aside id="newer" hidden><p></p><button class="quiet" type="button">Later</button><button class="go" type="button"></button></aside>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
 <div id="menu" role="menu" hidden></div>
+<script src="base.js"></script>
 <script src="themes.js"></script>
 <script src="starts.js"></script>
+<script src="hourglass.js"></script>
+<script src="charts.js"></script>
 <script src="app.js"></script>
+<script src="focus.js"></script>
+<script src="song.js"></script>
 </body>
 </html>

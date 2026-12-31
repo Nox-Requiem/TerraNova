@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/screenshots/logo.png" width="160" alt="Terra Nova's logo: the Earth from space, with the Americas under white clouds"></p>
+<p align="center"><img src="docs/screenshots/logo.png" width="160" alt="Terra Nova's logo: a glass with purple sand running through it, melting into the Earth behind it"></p>
 
 # Terra Nova
 
@@ -11,10 +11,15 @@ travel through the lanes: To-Do, Doing, Done, and Daydream for what may come som
 |---|---|
 | ![A card with steps, labels and notes](docs/screenshots/card.jpg) | ![The same board on old paper, with a star chart engraved in it](docs/screenshots/atlas.jpg) |
 | **Cards** hold steps, notes, links and labels. | **24 themes,** from an old observatory to Mars, or your own colors. |
+| ![The hourglass with purple sand, and the time left](docs/screenshots/timer.jpg) | ![Bars for each day of a month, the time of day, and each project](docs/screenshots/stats.jpg) |
+| **The focus timer** goes on when the window is closed. | **Statistics** in your projects' own colors. |
 
 - **Lanes and projects** can be added, renamed, recolored, folded away and dragged into any order.
 - **Ready-made lists** for bringing out an app on Google Play or in the Microsoft Store.
 - **A plain to-do list** with boxes to check, and **notes to self** that you swipe away when you're done.
+- **A focus timer** with an hourglass: any length you like, or Pomodoro rounds, with rain or a soft fire to listen to, and a small
+  window of its own that stays on top. Start it from a card or a project.
+- **Statistics** of your time, by day, by hour and by project. Time from Toggl can come along.
 - **Undo** for everything, search, and a view of one project or one label.
 
 <sub>The projects in these pictures are made up.</sub>

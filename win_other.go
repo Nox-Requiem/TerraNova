@@ -17,6 +17,10 @@ func openWindow(address, _ string) error           { fmt.Println(address); retur
 func showError(s string)                           { fmt.Fprintln(os.Stderr, s) }
 func findWindow(func(string, string) bool) uintptr { return 0 }
 func raise(uintptr)                                {}
-func watchWindow(string)                           {}
+func watchWindow(*Frames)                          {}
+func isPage(string) func(string, string) bool      { return isOurs }
+func flash(uintptr)                                {}
+func play([]byte)                                  {}
+func pickFile(_, _, _, _ string) string            { return "" }
 func prepare()                                     {}
 func refreshIcons()                                {}

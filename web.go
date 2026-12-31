@@ -34,15 +34,26 @@ type App struct {
 	store bool // from the Microsoft Store, which does the updates
 	swap  chan string
 
+	clock   *Clock
+	song    *Song
+	frames  *Frames
+	profile string // the browser's, for a window that opens by itself; "" while testing
+
 	mu      sync.Mutex
 	board   Board
 	set     Settings
 	update  *update
 	leaving bool
 	okFile  string
-	tickets map[string]time.Time
+	busy    int // file choosers open
+	tickets map[string]ticket
 	windows map[chan struct{}]bool
 	seen    time.Time // when the last window left (or, at first, how long to wait for one)
+}
+
+type ticket struct {
+	at   time.Time
+	page string
 }
 
 // Board is what's kept in board.json. Rev goes up with every change, so that a window with an old copy
@@ -58,7 +69,8 @@ type Settings struct {
 }
 
 func newApp(dir string) *App {
-	a := &App{dir: dir, token: newID(24), swap: make(chan string, 1), tickets: map[string]time.Time{}, windows: map[chan struct{}]bool{}, seen: time.Now().Add(time.Minute)}
+	a := &App{dir: dir, token: newID(24), swap: make(chan string, 1), tickets: map[string]ticket{}, clock: openClock(dir), song: openSong(dir), frames: openFrames(dir), windows: map[chan struct{}]bool{}, seen: time.Now().Add(time.Minute)}
+	a.clock.tell, a.clock.ring = a.timerChanged, a.rang
 	a.board = load[Board](dir, "board")
 	a.set = Settings{true, true}
 	if _, err := os.Stat(dir + "/settings.json"); err == nil {
@@ -75,21 +87,24 @@ func newID(n int) string {
 	return hex.EncodeToString(b)
 }
 
-// idle says the window has been closed for a little while, so Terra Nova can stop.
+// idle says the windows have been closed for a little while and no timer runs, so Terra Nova can stop.
 func (a *App) idle() bool {
+	if a.clock.running() {
+		return false
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return len(a.windows) == 0 && time.Since(a.seen) > 5*time.Second && (a.update == nil || a.update.Stage != "getting" || time.Since(a.seen) > 10*time.Minute)
+	return len(a.windows) == 0 && a.busy == 0 && time.Since(a.seen) > 5*time.Second && (a.update == nil || a.update.Stage != "getting" || time.Since(a.seen) > 10*time.Minute)
 }
 
 func (a *App) origin() string { return fmt.Sprintf("http://127.0.0.1:%d", a.port) }
 func (a *App) cookie() string { return fmt.Sprintf("terranovaboard_%d", a.port) }
 
 // ticket makes an address that lets one window in, once.
-func (a *App) ticket() string {
+func (a *App) ticket(page string) string {
 	t := newID(20)
 	a.mu.Lock()
-	a.tickets[t] = time.Now()
+	a.tickets[t] = ticket{time.Now(), page}
 	a.mu.Unlock()
 	return a.origin() + "/enter?t=" + t
 }
@@ -115,26 +130,26 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.mu.Lock()
-		open := len(a.windows) > 0
+		open := len(a.windows) > 0 && (findWindow(isPage("main")) != 0 || a.profile == "") // it may be only the timer that's open
 		if !open {
 			a.seen = time.Now().Add(20 * time.Second) // wait for the new window
 		}
 		a.mu.Unlock()
 		out := map[string]any{"open": open}
 		if !open {
-			out["url"] = a.ticket()
+			out["url"] = a.ticket("")
 		}
 		reply(w, 200, out)
 	case p == "/enter":
 		t := r.URL.Query().Get("t")
 		a.mu.Lock()
-		at, ok := a.tickets[t]
+		tk, ok := a.tickets[t]
 		delete(a.tickets, t)
 		a.mu.Unlock()
-		if ok && time.Since(at) < 2*time.Minute {
+		if ok && time.Since(tk.at) < 2*time.Minute {
 			http.SetCookie(w, &http.Cookie{Name: a.cookie(), Value: a.token, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
 		}
-		http.Redirect(w, r, "/", http.StatusFound)
+		http.Redirect(w, r, "/"+tk.page, http.StatusFound)
 	case strings.HasPrefix(p, "/api/"):
 		c, err := r.Cookie(a.cookie())
 		if err != nil || !same(c.Value, a.token) {
@@ -156,10 +171,12 @@ func static(w http.ResponseWriter, r *http.Request) {
 	name := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
 	if name == "" {
 		name = "index.html"
+	} else if path.Ext(name) == "" {
+		name += ".html"
 	}
 	b, err := fs.ReadFile(webFS, "web/"+name)
 	ct := map[string]string{".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8",
-		".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".txt": "text/plain; charset=utf-8"}[path.Ext(name)]
+		".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".txt": "text/plain; charset=utf-8", ".ogg": "audio/ogg"}[path.Ext(name)]
 	if err != nil || ct == "" {
 		http.NotFound(w, r)
 		return
@@ -189,8 +206,14 @@ func (a *App) api(w http.ResponseWriter, r *http.Request, what string) {
 		a.mu.Unlock()
 		reply(w, 200, b)
 		return
+	case what == "song-file":
+		a.song.serve(w, r)
+		return
 	case r.Method != "POST":
 		fail(w, 405, "That isn't possible.")
+		return
+	}
+	if a.focusAPI(w, r, what) {
 		return
 	}
 	var err error
@@ -236,6 +259,10 @@ func (a *App) api(w http.ResponseWriter, r *http.Request, what string) {
 			a.mu.Unlock()
 		}
 	case "update":
+		if a.clock.running() {
+			err = fmt.Errorf("The timer is running. Restart when it's done, or pause it.")
+			break
+		}
 		err = a.startUpdate(true)
 	case "open": // only an ordinary web address, in the default browser
 		u, e := url.Parse(q.Get("url"))
@@ -267,9 +294,10 @@ func (a *App) changed() {
 }
 
 func (a *App) state() []byte {
+	timer, song, pins := a.clock.state(), a.song.state(), a.frames.pinned()
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	b, _ := json.Marshal(map[string]any{"version": appVersion, "settings": a.set, "update": a.update, "leaving": a.leaving, "store": a.store})
+	b, _ := json.Marshal(map[string]any{"version": appVersion, "settings": a.set, "update": a.update, "leaving": a.leaving, "store": a.store, "timer": timer, "song": song, "pins": pins})
 	return b
 }
 

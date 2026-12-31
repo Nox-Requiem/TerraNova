@@ -1,29 +1,6 @@
-const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-/* h("button", {class: "go", onclick}, "Text", child…). Text always goes in as text. */
-function h(tag, o = {}, ...kids){
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(o)) if (v === undefined || v === null || v === false) continue; else if (k.startsWith("on")) e[k] = v; else if (k === "style") e.style.cssText = v; else if (k in e && k !== "list" && typeof v !== "string") e[k] = v; else e.setAttribute(k, v === true ? "" : v);
-  e.append(...kids.flat(3).filter(k => k !== null && k !== undefined && k !== false)); return e;
-}
-const PATHS = {
-  plus: "M12 5.500v13M5.500 12h13", x: "M6.500 6.500l11 11M17.500 6.500l-11 11", more: "M6 12h.01M12 12h.01M18 12h.01", down: "M6.500 9.500 12 15l5.500-5.500", grip: "M9 6.500h.01M15 6.500h.01M9 12h.01M15 12h.01M9 17.500h.01M15 17.500h.01",
-  side: "M4 5.500h16v13H4zM14.500 5.500v13M17 9h.8M17 12h.8", look: "M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2-1 1.600-2.100-.5-1.500.3-2.900 2-2.900H18a2.500 2.500 0 0 0 2.500-2.500C20.500 7.500 16.700 3.500 12 3.500zM7.800 12h.01M9.500 8h.01M14 7.500h.01M17 10.500h.01",
-  set: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 12l1.800-1.300-1.600-2.900-2.100.8a7 7 0 0 0-1.700-1L15 5.400h-3.300M12 5.400H9l-.4 2.200a7 7 0 0 0-1.700 1l-2.100-.8-1.600 2.900L5 12l-1.800 1.300 1.600 2.900 2.100-.8a7 7 0 0 0 1.700 1l.4 2.200h6l.4-2.200a7 7 0 0 0 1.700-1l2.100.8 1.600-2.900z",
-  check: "M5.500 12.500l4 4 9-9.500", star: "M12 3.500c.6 5 3.500 7.900 8.500 8.500-5 .6-7.900 3.500-8.500 8.500-.6-5-3.500-7.900-8.500-8.500 5-.6 7.900-3.500 8.500-8.500z", link: "M13.500 5h5.500v5.500M19 5l-8.500 8.500M10 6H6.500A1.500 1.500 0 0 0 5 7.500v10A1.500 1.500 0 0 0 6.500 19h10a1.500 1.500 0 0 0 1.500-1.500V14", text: "M5 7.500h14M5 12h14M5 16.500h8"};
-function icon(n){ const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); for (const [k, v] of Object.entries({viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", "stroke-width": /more|grip/.test(n) ? 2.6 : 1.6, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"})) s.setAttribute(k, v); p.setAttribute("d", PATHS[n]); s.append(p); return s; }
-const ic = (n, title, onclick, o = {}) => h("button", {type: "button", class: "ic", title, "aria-label": title, onclick, ...o}, icon(n));
 for (const [s, n] of [["#b-side", "side"], ["#b-look", "look"], ["#b-set", "set"], ["#todo form .ic", "plus"]]) $(s).append(icon(n));
-
 /* ---------- keeping it: every change goes to the program, which writes it to disk */
-let B, rev = 0, saving = null, dirty = false, wait, state = null, past = [], future = [], shot = "";
-async function ask(what, o = {}){
-  let r, j = {};
-  try { r = await fetch("/api/" + what, {method: "POST", ...o}); j = await r.json(); } catch { throw Error("Terra Nova has stopped. Close this window and open Terra Nova again."); }
-  if (!r.ok) throw Object.assign(Error(j.error), {code: r.status});
-  return j;
-}
-const tell = what => ask(what).catch(e => toast(e.message));
+let B, rev = 0, saving = null, dirty = false, wait, past = [], future = [], shot = "";
 async function flush(last){
   clearTimeout(wait);
   if (saving && !last) return saving;
@@ -52,17 +29,19 @@ function step(from, to){
 }
 const undo = () => step(past, future), redo = () => step(future, past);
 function fresh(){
-  return {v: 1, lanes: LANES.map(([n, k]) => ({id: id(), n, k})), tags: TAGS.map(([n, c]) => ({id: id(), n, c})), projects: [], todo: [], notes: [], side: true, view: "", look: {}};
+  return {v: 2, lanes: LANES.map(([n, k]) => ({id: id(), n, k})), tags: [], projects: [], todo: [], notes: [], side: true, view: "", look: {}};
 }
 /* anything that isn't a board as we know it is mended rather than trusted; it may come from a file */
 function mend(d){
   const list = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [], str = (v, n = 5000) => String(v ?? "").slice(0, n), seen = new Set();
   const own = v => { let i = str(v, 40); if (!/^[\w-]+$/.test(i) || seen.has(i)) i = id(); seen.add(i); return i; }, color = c => /^#[0-9a-f]{6}$/i.test(c) ? c : "#b9a27a";
-  const b = {v: 1, side: d.side !== false, view: str(d.view, 40), only: str(d.only, 40), look: d.look && typeof d.look === "object" ? d.look : {}};
+  const b = {v: 2, side: d.side !== false, view: str(d.view, 40), only: str(d.only, 40), look: d.look && typeof d.look === "object" ? d.look : {}};
   b.lanes = list(d.lanes).map(l => ({id: own(l.id), n: str(l.n, 60) || "Lane", k: ["done", "dream"].includes(l.k) ? l.k : undefined}));
   if (!b.lanes.length) b.lanes = fresh().lanes;
   b.tags = list(d.tags).map(t => ({id: own(t.id), n: str(t.n, 40) || "Label", c: color(t.c)}));
   b.projects = list(d.projects).map(p => ({id: own(p.id), n: str(p.n, 80) || "Project", c: color(p.c), shut: !!p.shut, cards: list(p.cards).map(c => ({id: own(c.id), l: b.lanes.some(l => l.id === c.l) ? c.l : b.lanes[0].id, t: str(c.t, 500), n: str(c.n, 50000), g: (Array.isArray(c.g) ? c.g : []).filter(g => b.tags.some(t => t.id === g)), s: list(c.s).map(s => ({id: own(s.id), t: str(s.t, 500), d: !!s.d}))}))}));
+  // 0.1.0 put four labels on every new board. Those never used go again
+  if (!(d.v >= 2)) b.tags = b.tags.filter(t => !(OLD_TAGS[t.n] === t.c) || b.projects.some(p => p.cards.some(c => c.g.includes(t.id))));
   b.todo = list(d.todo).map(t => ({id: own(t.id), t: str(t.t, 500), d: !!t.d})); b.notes = list(d.notes).map(t => ({id: own(t.id), t: str(t.t), at: +t.at || Date.now()}));
   return b;
 }
@@ -151,8 +130,8 @@ function draw(){
   if (B.only && !B.tags.some(t => t.id === B.only)) B.only = "";
   const show = B.projects.filter(p => !B.view || p.id === B.view), n = B.lanes.length;
   $("#wide").style.setProperty("--n", n); $("#wide").classList.toggle("one", !!B.view);
-  $("#views").replaceChildren(h("button", {type: "button", "aria-pressed": String(!B.view), "data-key": "v", onclick(){ B.view = ""; keep(); draw(); }}, "All projects"),
-    ...B.projects.map(p => h("button", {type: "button", "aria-pressed": String(B.view === p.id), "data-key": "v" + p.id, style: "--c:" + p.c, onclick(){ B.view = p.id; p.shut = false; keep(); draw(); }}, h("i", {class: "dot"}), p.n)), ic("plus", "Add a project", newProject));
+  $("#views").replaceChildren(h("button", {type: "button", "aria-pressed": String(!B.view), "data-key": "v", onclick(){ B.view = ""; view("board"); keep(); draw(); }}, "All projects"),
+    ...B.projects.map(p => h("button", {type: "button", "aria-pressed": String(B.view === p.id), "data-key": "v" + p.id, style: "--c:" + p.c, onclick(){ B.view = p.id; view("board"); p.shut = false; keep(); draw(); }}, h("i", {class: "dot"}), p.n)), ic("plus", "Add a project", newProject));
   $("#lanes").replaceChildren(...B.lanes.map((l, i) => h("div", {class: "lane " + (l.k || ""), "data-id": l.id}, h("h2", {title: "Drag to move this lane"}, l.k === "dream" ? icon("star") : "", h("span", {}, l.n)), h("small", {}, show.reduce((s, p) => s + p.cards.filter(c => c.l === l.id).length, 0)), ic("more", "Lane menu", e => laneMenu(e.currentTarget, l, i), {"data-key": "l" + l.id}))), ic("plus", "Add a lane", () => askText("New lane", "", v => { B.lanes.push({id: id(), n: v}); commit(); }, "Add")));
   const hit = c => (!B.only || c.g.includes(B.only)) && (!q || [c.t, c.n, ...c.s.map(s => s.t)].join("\n").toLowerCase().includes(q));
   $("#rows").replaceChildren(...show.map(p => {
@@ -205,14 +184,14 @@ function laneMenu(at, l, i){
 }
 function projMenu(at, p){
   const i = B.projects.indexOf(p);
-  menu(at, [["Name and color", () => projDlg(p)], i > 0 && ["Move up", () => shift(B.projects, i, -1)], i < B.projects.length - 1 && ["Move down", () => shift(B.projects, i, 1)],
+  menu(at, [["Focus on this project", () => focusOn(p)], ["Name and color", () => projDlg(p)], i > 0 && ["Move up", () => shift(B.projects, i, -1)], i < B.projects.length - 1 && ["Move down", () => shift(B.projects, i, 1)],
     ...Object.values(LISTS).map(s => [`Add the ${s.n} list`, () => { addList(p, s); commit(); undoable(`${s.cards.length} cards added to ${p.n}.`); }]),
     doneIn(p) > 0 && ["Clear its done cards", () => { const n = doneIn(p); p.cards = p.cards.filter(c => laneOf(c.l)?.k !== "done"); commit(); undoable(n === 1 ? "One done card cleared." : n + " done cards cleared."); }], ["Remove this project", () => { B.projects.splice(i, 1); commit(); undoable(`${p.n} is gone${p.cards.length ? ", with its cards" : ""}.`); }, "bad"]]);
 }
 const COLORS = ["#d9b06a", "#c98a5a", "#d9786c", "#d088a8", "#b592dc", "#8d8fe0", "#6aa5e8", "#62bcc4", "#5fb98a", "#a5b86a", "#b9b3a6"];
 const swatches = (now, go) => { const box = h("div", {class: "swatches", role: "group", "aria-label": "Color"}); const fill = c => box.replaceChildren(...COLORS.map((x, i) => h("button", {type: "button", style: "--c:" + x, "aria-pressed": String(x === c), "aria-label": "Color " + (i + 1), onclick(){ go(x); fill(x); }})), h("label", {class: COLORS.includes(c) ? "" : "on", title: "Another color", style: "--c:" + c}, icon("plus"), h("input", {type: "color", value: c, "aria-label": "Another color", oninput(e){ go(e.target.value); }, onchange(e){ fill(e.target.value); }}))); fill(now); return box; };
 function addList(p, s){
-  let tag = B.tags.find(t => t.n === s.tag); if (!tag) B.tags.push(tag = {id: id(), n: s.tag, c: TAGS.find(t => t[0] === s.tag)[1]});
+  let tag = B.tags.find(t => t.n === s.tag); if (!tag) B.tags.push(tag = {id: id(), n: s.tag, c: s.color});
   const l = B.lanes.find(l => !l.k) || B.lanes[0]; for (const [t, n, steps = []] of s.cards) p.cards.push({id: id(), l: l.id, t, n, g: [tag.id], s: steps.map(t => ({id: id(), t, d: false}))});
 }
 function newProject(){ projDlg(null); }
@@ -230,12 +209,12 @@ function editCard(cid){
   const [c, p] = find(cid); if (!c) return;
   const t = h("textarea", {class: "title", rows: "1", maxlength: "500", "aria-label": "Title", oninput(){ grow(t); if (t.value.trim()) c.t = t.value.trim(); keep(); }, onkeydown(e){ if (e.key === "Enter") { e.preventDefault(); n.focus(); } }}), n = h("textarea", {rows: "4", maxlength: "50000", placeholder: "Notes, links, anything worth keeping with it", "aria-label": "Notes", oninput(){ grow(n); c.n = n.value; keep(); links(); }}); t.value = c.t; n.value = c.n;
   const web = h("div", {class: "web"}), links = () => web.replaceChildren(...[...new Set(c.n.match(/https?:\/\/[^\s<>"]+[^\s<>".,;:!?)]/g) || [])].slice(0, 8).map(u => h("button", {type: "button", class: "quiet", title: u, onclick: () => tell("open?url=" + encodeURIComponent(u))}, icon("link"), u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 48)))); links();
-  const tags = h("div", {class: "pick", role: "group", "aria-label": "Labels"}), drawTags = () => tags.replaceChildren(...B.tags.map(g => h("button", {type: "button", "aria-pressed": String(c.g.includes(g.id)), style: "--c:" + g.c, onclick(){ c.g = c.g.includes(g.id) ? c.g.filter(x => x !== g.id) : [...c.g, g.id]; keep(); drawTags(); }}, h("i", {class: "dot"}), g.n))); drawTags();
+  const tags = h("div", {class: "pick", role: "group", "aria-label": "Labels"}), drawTags = () => tags.replaceChildren(...B.tags.map(g => h("button", {type: "button", "aria-pressed": String(c.g.includes(g.id)), style: "--c:" + g.c, onclick(){ c.g = c.g.includes(g.id) ? c.g.filter(x => x !== g.id) : [...c.g, g.id]; keep(); drawTags(); }}, h("i", {class: "dot"}), g.n)), h("form", {onsubmit(e){ e.preventDefault(); const v = $("input", e.target).value.trim(); if (!v) return; let g = B.tags.find(t => t.n.toLowerCase() === v.toLowerCase()); if (!g) B.tags.push(g = {id: id(), n: v, c: COLORS[B.tags.length * 4 % COLORS.length]}); if (!c.g.includes(g.id)) c.g = [...c.g, g.id]; keep(); drawTags(); $("input", tags).focus(); }}, h("input", {maxlength: "40", placeholder: "New label", "aria-label": "New label"}))); drawTags();
   const steps = h("ul", {class: "steps"}), drawSteps = f => { steps.replaceChildren(...c.s.map(s => tick(s, "step", () => { keep(); drawSteps(); }, () => { c.s.splice(c.s.indexOf(s), 1); keep(); drawSteps(); }))); if (f) $("#dlg .addstep").focus(); }; drawSteps();
   dragging(steps, {item: ".tk", handle: ".grip", into: "#dlg .steps", done(){ order(c.s, $$("#dlg .tk")); keep(); }});
   const pick = (label, list, now, go) => h("label", {class: "f"}, h("span", {}, label), h("select", {onchange(e){ go(e.target.value); keep(); }}, list.map(x => h("option", {value: x.id, selected: x.id === now}, x.n))));
   openDlg("cardbox", t, h("div", {class: "two"}, pick("Lane", B.lanes, c.l, v => c.l = v), pick("Project", B.projects, p.id, v => { const [, a] = find(cid); a.cards.splice(a.cards.indexOf(c), 1); B.projects.find(x => x.id === v).cards.push(c); })), h("div", {class: "f"}, h("span", {}, "Labels"), tags), h("div", {class: "f"}, h("span", {}, "Steps"), steps, h("form", {onsubmit(e){ e.preventDefault(); const i = $("input", e.target), v = i.value.trim(); if (v) { c.s.push({id: id(), t: v, d: false}); i.value = ""; keep(); drawSteps(true); } }}, h("input", {class: "addstep", maxlength: "500", placeholder: "Add a step", "aria-label": "Add a step"}))), h("div", {class: "f"}, h("span", {}, "Notes"), n, web),
-    h("div", {class: "row"}, h("button", {type: "button", class: "quiet bad", onclick(){ $("#dlg").closed = () => { commit(false); dropCard(cid); }; shutDlg(); }}, "Delete"), h("button", {type: "button", class: "go", onclick: shutDlg}, "Done")));
+    h("div", {class: "row"}, h("button", {type: "button", class: "quiet bad", onclick(){ $("#dlg").closed = () => { commit(false); dropCard(cid); }; shutDlg(); }}, "Delete"), h("button", {type: "button", class: "quiet", title: "Start the timer for this project", onclick(){ const [, q] = find(cid); shutDlg(); focusOn(q); }}, "Focus on this"), h("button", {type: "button", class: "go", onclick: shutDlg}, "Done")));
   $("#dlg").closed = () => { commit(); $(`[data-key="c${cid}"]`)?.focus({preventScroll: true}); }; grow(t); grow(n); $("#dlg .go").focus();
 }
 /* a line with a box to check: a to-do, or a step of a card */
@@ -274,17 +253,18 @@ $("#b-side").onclick = () => { B.side = !B.side; keep(); drawSide(); };
 let finding; $("#find").oninput = () => { clearTimeout(finding); finding = setTimeout(draw, 120); }; $("#find").onkeydown = e => { if (e.key === "Escape") { e.target.value = ""; draw(); } };
 addEventListener("keydown", e => {
   const typing = e.target.closest?.("input:not([type=checkbox]),textarea,select"), k = e.key.toLowerCase();
-  if (e.ctrlKey && k === "f") { e.preventDefault(); if (!$("#dlg").open) $("#find").focus(); }
+  if (e.key === "Escape" && document.body.dataset.view !== "board" && !$("dialog[open],[popover]:popover-open") && !typing) view("board");
+  else if (e.ctrlKey && k === "f") { e.preventDefault(); if (!$("#dlg").open) { view("board"); $("#find").focus(); } }
   else if (e.ctrlKey && !typing && !$("#dlg").open && (k === "z" || k === "y")) { e.preventDefault(); k === "y" || e.shiftKey ? redo() : undo(); }
 });
 
 /* ---------- themes */
-const style = o => { Look.change(o); B.look = {...Look.set}; keep(); };
+const looks = new BroadcastChannel("look"), style = o => { Look.change(o); B.look = {...Look.set}; looks.postMessage(B.look); keep(); };
 const slider = (label, v, lo, hi, go, unit = "%") => { const out = h("output", {}, v + unit); return h("label", {class: "f"}, h("span", {}, label, out), h("input", {type: "range", min: String(lo), max: String(hi), value: String(v), oninput(e){ out.textContent = e.target.value + unit; go(+e.target.value); }})); };
 const sw = (label, on, go, more) => h("label", {class: "tick sw"}, h("input", {type: "checkbox", role: "switch", checked: on, onchange: e => go(e.target.checked)}), h("span", {}, label, more ? h("small", {}, more) : ""));
 $("#b-look").onclick = () => lookDlg();
 function lookDlg(top = 0){
-  const s = Look.set, t = Look.theme(), again = () => lookDlg($("#dlg .scroll")?.scrollTop), tile = (k, x) => h("div", {class: "tile"}, h("button", {type: "button", "aria-pressed": String(s.theme === k && !s.mine), onclick(){ style({theme: k, mine: null}); again(); }}, thumbs[k + x.bg + x.acc] ||= Look.sample(x), h("span", {}, x.n)), x.id ? ic("x", "Delete this theme", () => { style({own: s.own.filter(o => o.id !== k), ...(s.theme === k ? {theme: "observatory", mine: null} : {})}); again(); }) : "");
+  const s = Look.set, t = Look.theme(), again = () => lookDlg($("#dlg .scroll")?.scrollTop), tile = (k, x) => h("div", {class: "tile"}, h("button", {type: "button", "aria-pressed": String(s.theme === k && !s.mine), onclick(){ style({theme: k, mine: null}); again(); }}, thumbs[k + x.bg + x.acc] ||= Look.sample(x), h("span", {}, x.n)), x.id ? ic("x", "Delete this theme", () => { style({own: s.own.filter(o => o.id !== k), ...(s.theme === k ? {theme: "raven", mine: null} : {})}); again(); }) : "");
   const col = (k, label) => h("label", {class: "col"}, h("input", {type: "color", value: t[k], oninput: e => style({mine: {...Look.set.mine, [k]: e.target.value}}), onchange: again}), label), sky = t.s === "sky";
   openDlg("wide", h("div", {class: "scroll"}, h("h2", {}, "Themes"), Object.entries(THEMES).map(([g, l]) => [h("h3", {}, g), h("div", {class: "tiles"}, Object.entries(l).map(([k, x]) => tile(k, x)))]), s.own.length ? [h("h3", {}, "Your own"), h("div", {class: "tiles"}, s.own.map(x => tile(x.id, x)))] : "",
     h("h3", {}, "Make it yours"), h("div", {class: "cols"}, col("acc", "Buttons and titles"), col("bg", sky ? "The night" : "The paper"), col("pan", "Cards"), col("ink", "Letters"), col("a", sky ? "First glow" : "Stains"), col("b", sky ? "Second glow" : "Light")),
@@ -320,9 +300,19 @@ function drawNewer(){
   no.hidden = busy; go.hidden = busy; no.onclick = () => { later = u.version + u.stage; box.hidden = true; }; go.textContent = u.easy ? u.stage === "ready" ? "Restart now" : u.error ? "Try again" : "Update" : "See it"; go.onclick = async () => { if (!u.easy) return tell("open?url=" + encodeURIComponent(u.page)); await flush(); tell("update"); };
 }
 
+/* ---------- the board, the timer and the statistics take turns */
+function view(name){
+  document.body.dataset.view = name; for (const [b, n] of [["#b-timer", "focus"], ["#b-stats", "stats"]]) $(b).setAttribute("aria-pressed", String(name === n));
+  if (name === "stats") Stats.open();
+}
+$("#b-timer").prepend(icon("glass")); $("#b-stats").append(icon("stats"));
+$("#b-timer").onclick = () => view(document.body.dataset.view === "focus" ? "board" : "focus"); $("#b-stats").onclick = () => view(document.body.dataset.view === "stats" ? "board" : "stats");
+async function focusOn(p){ try { await ask("project?name=" + encodeURIComponent(p.n)); if (!state.timer.running) await ask("timer?do=play"); view("focus"); } catch (e) { toast(e.message); } }
+{ const pill = () => { const t = state?.timer; if (!t) return; const s = t.ready ? "" : t.done ? "Done" : clock(left(t)), out = $("#b-timer span"); if (out.textContent !== s) out.textContent = s; $("#b-timer").classList.toggle("going", t.running); }; watch(pill); setInterval(pill, 250); }
+
 /* ---------- start */
 (async () => {
   try { await fetchBoard(); } catch (e) { return toast(e.message, null, 1e9); }
   draw(); Look.start(); document.body.classList.add("up");
-  new EventSource("/api/live").onmessage = async e => { state = JSON.parse(e.data); if (state.leaving) { await flush(); return close(); } drawNewer(); drawUps(); };
+  watch(() => { drawNewer(); drawUps(); }); listen(flush);
 })();

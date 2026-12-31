@@ -31,7 +31,7 @@ const THEMES = {
 const FONTS = {garamond: ["Bookish", "Garamond,Georgia,serif", "Fell,Garamond,Georgia,serif", 1], plain: ["Plain", "Inter,Segoe UI,sans-serif", "Inter,Segoe UI,sans-serif", .86], easy: ["Easy to read", "Atkinson,Segoe UI,sans-serif", "Atkinson,Segoe UI,sans-serif", .92], mixed: ["Plain with old titles", "Inter,Segoe UI,sans-serif", "Fell,Georgia,serif", .86]};
 
 const Look = (() => {
-  const BASE = {theme: "observatory", mine: null, own: [], font: "garamond", size: 100, solid: 78, bright: 75, stars: true, move: true, chart: true}, KEYS = ["bg", "pan", "ink", "acc", "a", "b"];
+  const BASE = {theme: "raven", mine: null, own: [], font: "garamond", size: 100, solid: 78, bright: 75, stars: true, move: true, chart: true}, KEYS = ["bg", "pan", "ink", "acc", "a", "b"];
   let set = {...BASE}, cur;
   const all = () => Object.assign({}, ...Object.values(THEMES), Object.fromEntries(set.own.map(t => [t.id, t])));
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
