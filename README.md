@@ -25,11 +25,18 @@ travel through the lanes: To-Do, Doing, Done, and Daydream for what may come som
 
 <sub>The projects in these pictures are made up.</sub>
 
-## Getting started
+## Download
 
-You need 64-bit Windows 10 or 11 with Microsoft Edge (Windows comes with it) or Google Chrome. Put
-`TerraNovaBoard.exe` somewhere it can stay, and double-click it. Windows warns that the publisher is unknown, because
-the program isn't signed with a paid certificate: press **More info**, then **Run anyway**.
+Get **Terra.Nova.for.Windows.zip** from the [newest release](https://github.com/Nox-Requiem/TerraNova/releases/latest).
+You need 64-bit Windows 10 or 11 with Microsoft Edge (Windows comes with it) or Google Chrome.
+
+1. Unzip it somewhere it can stay, and double-click `TerraNovaBoard.exe`.
+2. **Windows will warn you** that the publisher is unknown ("Windows protected your PC"), because Terra Nova isn't
+   signed with a paid certificate. Press **More info**, then **Run anyway**. All the source code is here if you'd like to
+   check it or [build it yourself](BUILDING.md).
+
+> **Public beta.** Terra Nova is new. Please [tell us what you find](https://github.com/Nox-Requiem/TerraNova/issues), or
+> chat with us on [Discord](https://discord.gg/v7X4qz9tAx).
 
 **Updates:** Terra Nova looks for a new version when you open it and twice a day, gets it, checks its signature, and
 starts it the next time you open Terra Nova. Both can be turned off in the settings.
@@ -37,8 +44,10 @@ starts it the next time you open Terra Nova. Both can be turned off in the setti
 ## Privacy
 
 No accounts, no ads, no tracking. Your board stays on your PC, in `%AppData%\TerraNovaBoard`, with a copy of each of the
-last 30 days you changed it. Terra Nova only asks GitHub for new versions.
+last 30 days you changed it. Terra Nova only asks GitHub for new versions. There's more in [SECURITY.md](SECURITY.md).
 
-The app that was called Terra Nova until its version 1.14.1 is now Solarium.
+The solar system launcher that was called Terra Nova until its version 1.14.1 is another app, now named Solarium.
+
+Terra Nova is part of the [Nox Requiem system of apps](https://nox-requiem.github.io).
 
 MIT, by Nox Requiem. See [LICENSE](LICENSE); fonts and libraries are in [web/licenses.txt](web/licenses.txt).
