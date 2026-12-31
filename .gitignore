@@ -1,0 +1,6 @@
+*.exe
+*.key
+*.old
+*.new
+__pycache__/
+node_modules/
