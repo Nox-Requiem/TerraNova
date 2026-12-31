@@ -103,3 +103,28 @@ func TestStopwatch(t *testing.T) {
 		t.Error(c.log.Entries[n-1], c.t)
 	}
 }
+
+// Closing the window stops everything, and the timer pauses, unless it was meant to go on.
+func TestClosing(t *testing.T) {
+	d := t.TempDir()
+	a := newApp(d)
+	a.seen = time.Now().Add(-time.Minute)
+	a.clock.do("play", 0)
+	a.clock.t.From = time.Now().Add(-10 * time.Minute)
+	if !a.idle() {
+		t.Error("a timer kept it running unasked")
+	}
+	a.clock.halt(a.seen)
+	if c := openClock(d); c.t.Running || c.t.Slept || len(c.t.Parts) != 1 || c.t.Parts[0].Secs != 9*60 {
+		t.Error("the time wasn't kept", c.t)
+	}
+	post(a, "settings?linger=1", "")
+	a.clock.do("play", 0)
+	if a.idle() || !newApp(d).set.Linger {
+		t.Error("it should go on now")
+	}
+	a.clock.do("pause", 0)
+	if !a.idle() {
+		t.Error("it stays without a timer")
+	}
+}

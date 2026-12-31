@@ -94,7 +94,7 @@ func (a *App) rang(string) {
 		a.seen = time.Now().Add(30 * time.Second) // wait for the new window
 	}
 	a.mu.Unlock()
-	if !open && a.profile != "" {
+	if !open && a.profile != "" && a.settings().Linger {
 		openWindow(a.ticket("timer"), a.profile)
 	}
 }

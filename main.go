@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	appVersion  = "0.3.0"
+	appVersion  = "0.3.1"
 	firstPort   = 48001
 	folder      = "TerraNovaBoard" // of the settings; "TerraNova" is Solarium's, from when that had this name
 	windowTitle = "Terra Nova · Board"
@@ -119,6 +119,10 @@ func main() {
 		}
 	}
 	if next == "" {
+		a.mu.Lock()
+		left := a.seen
+		a.mu.Unlock()
+		a.clock.halt(left)
 		os.Remove(sesFile)
 		return
 	}

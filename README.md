@@ -12,7 +12,7 @@ travel through the lanes: To-Do, Doing, Done, and Daydream for what may come som
 | ![A card with steps, labels and notes](docs/screenshots/card.jpg) | ![The same board on old paper, with a star chart engraved in it](docs/screenshots/atlas.jpg) |
 | **Cards** hold steps, notes, links and labels. | **24 themes,** from an old observatory to Mars, or your own colors. |
 | ![The hourglass with purple sand, and the time left](docs/screenshots/timer.jpg) | ![Bars for each day of a month, the time of day, and each project](docs/screenshots/stats.jpg) |
-| **The focus timer** goes on when the window is closed. | **Statistics** in your projects' own colors. |
+| **The focus timer,** with sand that really runs. | **Statistics** in your projects' own colors. |
 
 - **Lanes and projects** can be added, renamed, recolored, folded away and dragged into any order.
 - **Ready-made lists** for bringing out an app on Google Play or in the Microsoft Store.
@@ -38,6 +38,9 @@ You need 64-bit Windows 10 or 11 with Microsoft Edge (Windows comes with it) or 
 > **Public beta.** Terra Nova is new. Please [tell us what you find](https://github.com/Nox-Requiem/TerraNova/issues), or
 > chat with us on [Discord](https://discord.gg/v7X4qz9tAx).
 
+**Closing it closes all of it.** A running timer pauses and keeps your time. If you'd rather have it go on in the background,
+turn that on in the settings.
+
 **Updates:** Terra Nova looks for a new version when you open it and twice a day, gets it, checks its signature, and
 starts it the next time you open Terra Nova. Both can be turned off in the settings.
 
@@ -46,7 +49,8 @@ starts it the next time you open Terra Nova. Both can be turned off in the setti
 No accounts, no ads, no tracking. Your board stays on your PC, in `%AppData%\TerraNovaBoard`, with a copy of each of the
 last 30 days you changed it. Terra Nova only asks GitHub for new versions. There's more in [SECURITY.md](SECURITY.md).
 
-The solar system launcher that was called Terra Nova until its version 1.14.1 is another app, now named Solarium.
+The solar system launcher that was called Terra Nova until its version 1.14.1 is another app, now named
+[Solarium](https://github.com/Nox-Requiem/Solarium).
 
 Terra Nova is part of the [Nox Requiem system of apps](https://nox-requiem.github.io).
 

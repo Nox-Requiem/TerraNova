@@ -394,6 +394,16 @@ func (c *Clock) running() bool {
 	return c.t.Running || c.busy
 }
 
+// halt pauses for a program that stops: what was worked until then is kept, and can go on another time.
+func (c *Clock) halt(at time.Time) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.t.Running {
+		c.stopAt(at)
+		save(c.dir, "timer", c.t)
+	}
+}
+
 func (c *Clock) quiet() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()

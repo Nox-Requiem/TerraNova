@@ -66,13 +66,14 @@ type Board struct {
 type Settings struct {
 	Checks bool `json:"checks"` // look for new versions
 	Auto   bool `json:"auto"`   // and install them without asking
+	Linger bool `json:"linger"` // a running timer goes on when the window is closed; otherwise everything stops
 }
 
 func newApp(dir string) *App {
 	a := &App{dir: dir, token: newID(24), swap: make(chan string, 1), tickets: map[string]ticket{}, clock: openClock(dir), song: openSong(dir), frames: openFrames(dir), windows: map[chan struct{}]bool{}, seen: time.Now().Add(time.Minute)}
 	a.clock.tell, a.clock.ring = a.timerChanged, a.rang
 	a.board = load[Board](dir, "board")
-	a.set = Settings{true, true}
+	a.set = Settings{Checks: true, Auto: true}
 	if _, err := os.Stat(dir + "/settings.json"); err == nil {
 		a.set = load[Settings](dir, "settings")
 	}
@@ -87,14 +88,13 @@ func newID(n int) string {
 	return hex.EncodeToString(b)
 }
 
-// idle says the windows have been closed for a little while and no timer runs, so Terra Nova can stop.
+// idle says the windows have been closed for a little while, so Terra Nova stops: nothing of it stays behind
+// unseen, unless a timer runs and was meant to go on.
 func (a *App) idle() bool {
-	if a.clock.running() {
-		return false
-	}
+	going := a.clock.running()
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return len(a.windows) == 0 && a.busy == 0 && time.Since(a.seen) > 5*time.Second && (a.update == nil || a.update.Stage != "getting" || time.Since(a.seen) > 10*time.Minute)
+	return len(a.windows) == 0 && a.busy == 0 && time.Since(a.seen) > 5*time.Second && !(going && a.set.Linger)
 }
 
 func (a *App) origin() string { return fmt.Sprintf("http://127.0.0.1:%d", a.port) }
@@ -248,6 +248,9 @@ func (a *App) api(w http.ResponseWriter, r *http.Request, what string) {
 		}
 		if v := q.Get("auto"); v != "" {
 			a.set.Auto = v == "1"
+		}
+		if v := q.Get("linger"); v != "" {
+			a.set.Linger = v == "1"
 		}
 		err = save(a.dir, "settings", a.set)
 		a.mu.Unlock()
