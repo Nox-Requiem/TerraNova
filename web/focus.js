@@ -11,6 +11,7 @@
     ${out ? "" : `<button class="fq" id="popout" type="button">${icons.pop}Pop out</button>`}
     ${out ? `<button class="fq" data-pin type="button">${icons.pin}Stay on top</button>` : ""}
   </header>
+  <div class="modes"><div class="seg" role="group" aria-label="How to work"><button type="button" data-mode="0" title="A time you choose">Timer</button><button type="button" data-mode="1" id="pomo" title="25 minutes of focus, then 5 of break. After every fourth, a break of 15"><span></span></button><button type="button" data-mode="2" title="Press play when you start, and stop when you're done">Stopwatch</button></div></div>
   <div class="stage"><div class="dial">
     <svg viewBox="0 0 400 400" aria-hidden="true">
       <defs>
@@ -27,11 +28,11 @@
   <div class="fkeys">
     <button id="less" class="round" type="button" title="5 minutes less" aria-label="5 minutes less">−5</button>
     <button id="play" class="round" type="button"></button>
+    <button id="stop" class="round" type="button" title="Stop, and save the time" aria-label="Stop, and save the time">${icons.stop}</button>
     <button id="more" class="round" type="button" title="5 minutes more" aria-label="5 minutes more">+5</button>
   </div>
   <div class="chips">
     <button class="fq" id="project" type="button">${icons.tag}<span></span></button>
-    <button class="fq" id="pomo" type="button" title="25 minutes of focus, then 5 of break. After every fourth, a break of 15">${icons.round}<span></span></button>
     <button class="fq" id="break" type="button">${icons.cup}<span></span></button>
     <button class="fq" id="sounds-open" type="button">${icons.note}Sounds</button>
     <button class="fq" id="again" type="button">${icons.again}<span></span></button>
@@ -65,9 +66,9 @@
 
   function tick(){
     if (!t) return;
-    const l = left(t), part = t.total ? Math.min(1, l / t.total) : 0;
-    put(time, clock(l));
-    time.parentNode.classList.toggle("long", l >= 3600);
+    const l = left(t), went = t.total - l, part = t.open ? 1 - went % 3600 / 3600 : t.total ? Math.min(1, l / t.total) : 0; // on the stopwatch, an hourglass an hour
+    put(time, shown(t));
+    time.parentNode.classList.toggle("long", (t.open ? went : l) >= 3600);
     for (const c of gone) c.style.strokeDasharray = `${(1 - part) * 1000} 1000`;
     $("#bead").style.transform = `rotate(${(1 - part) * 360}deg)`;
     glass.set(part, t.running);
@@ -79,10 +80,12 @@
     if (before && fresh && !t.done && (before.done || !before.ready && t.ready) && glass.top < .995) glass.turn(1).then(tick);
     before = t;
     el.classList.toggle("rest", rest); el.classList.toggle("running", t.running);
-    put(what, t.done ? "Done. " + spell(t.total) + " of focus" : rest ? "Break" : t.slept ? "Paused: the computer slept" : t.running ? t.project || "Focus" : t.ready ? "Change the time" : "Paused");
+    put(what, t.done ? "Done. " + spell(t.total) + " of focus" : rest ? "Break" : t.slept ? "Paused: the computer slept" : t.running ? t.project || "Focus" : t.ready ? t.open ? "Press play when you start" : "Change the time" : "Paused");
     const play = $("#play"); play.innerHTML = t.running ? icons.pause : icons.play;
     play.title = t.running ? "Pause" : "Play"; play.setAttribute("aria-label", play.title);
-    what.disabled = !t.ready; what.classList.toggle("link", t.ready);
+    what.disabled = !t.ready || t.open; what.classList.toggle("link", t.ready && !t.open); time.parentNode.disabled = t.open; time.parentNode.title = t.open ? "" : "Click to change the time";
+    for (const b of el.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", +b.dataset.mode === (t.open ? 2 : t.pomo ? 1 : 0));
+    for (const id of ["less", "more"]) $("#" + id).hidden = t.open; $("#stop").hidden = !t.open; $("#stop").disabled = t.ready; $("#again").hidden = t.open;
     put($("#lengths p"), rest ? "This is only for the break you're on." : t.ready || t.done ? "It stays this way until you change it." : "This changes the time you're on now, too. What you've worked so far still counts.");
     for (const b of el.querySelectorAll("[data-long]")) b.setAttribute("aria-pressed", (t.done ? t.length : t.total) === b.dataset.long * 60);
     put($("#project span"), t.project || "Choose a project"); $("#project").classList.toggle("on", !!t.project); $("#project").title = t.project;
@@ -97,8 +100,8 @@
       }));
     }
     put($("#break span"), t.break ? spell(t.break).replace(/^1 h$/, "1 hour") + " break after this" : "Add a break");
-    put($("#pomo span"), t.pomo ? `Pomodoro, ${rest ? t.round : t.round % 4 + 1} of 4` : "Pomodoro"); $("#pomo").classList.toggle("on", t.pomo); $("#pomo").setAttribute("aria-pressed", t.pomo);
-    $("#break").hidden = rest || t.pomo; $("#break").classList.toggle("on", !!t.break);
+    put($("#pomo span"), t.pomo ? `Pomodoro, ${rest ? t.round : t.round % 4 + 1} of 4` : "Pomodoro");
+    $("#break").hidden = rest || t.pomo || t.open; $("#break").classList.toggle("on", !!t.break);
     put($("#again span"), rest ? "End the break" : "Start over"); $("#again").disabled = t.ready;
     put($("#breaks p"), t.ready || t.done ? "There are no breaks unless you add one. It starts by itself after your next focus time, or right now." : "There are no breaks unless you add one. It starts by itself when this focus time is up.");
     for (const b of el.querySelectorAll("[data-min]")) b.setAttribute("aria-pressed", t.break === b.dataset.min * 60);
@@ -133,7 +136,9 @@
   function choose(name){ tell("project?name=" + encodeURIComponent(name)); $("#other").value = ""; $("#projects").hidePopover(); }
   $("#project").onclick = () => { $("#projects").showPopover(); $("#projects [aria-pressed=true]").focus({focusVisible: false}); };
   $("#projects form").onsubmit = e => { e.preventDefault(); if ($("#other").value.trim()) choose($("#other").value); else $("#other").focus(); };
-  $("#pomo").onclick = () => tell("timer?do=pomodoro&n=" + +!t.pomo);
+  const so_far = () => t.phase === "focus" && !t.ready && !t.done ? Math.floor(t.total - left(t)) : 0;
+  for (const b of el.querySelectorAll("[data-mode]")) b.onclick = () => { if (b.getAttribute("aria-pressed") === "true") return; const n = so_far(); tell("timer?do=mode&n=" + b.dataset.mode); if (n >= 60) say(`Your ${spell(n)} are saved.`, 4000); };
+  $("#stop").onclick = () => { const n = so_far(), p = t.project; tell("timer?do=reset"); say(n < 60 ? "Less than a minute, so it isn't counted." : `${spell(n)}${p ? " on " + p : ""}, saved in your statistics.`, 5000); };
   if (out) {
     fetch("/api/board").then(r => r.json()).then(j => { ours = (j.doc?.projects || []).map(p => String(p.n)); listed = ""; if (state) show(state); });
     $("[data-pin]", el).onclick = () => tell(`pin?win=timer&on=${+!state.pins.timer}`); watch(s => $("[data-pin]", el).setAttribute("aria-pressed", !!s.pins.timer));

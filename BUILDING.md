@@ -10,7 +10,7 @@ Needs Go 1.27.5 or newer. The pages in `web/` are built into the program.
 Not to be confused with Solarium, which had this name until 1.14.1 and still keeps its settings in `%AppData%\TerraNova`. So this one has a program (`TerraNovaBoard.exe`), a folder, a window title ("Terra Nova · Board"), a taskbar ID, a port (48001 and up) and an update key of its own. Keep them different.
 
     python tools/icofix.py terranova.ico          # after changing the icon
-    python tools/winres.py terranova.ico 0.2.0    # after changing the icon or the version
+    python tools/winres.py terranova.ico 0.3.0    # after changing the icon or the version
     go build -trimpath -ldflags "-H windowsgui" -o TerraNovaBoard.exe .
 
 The version is also `appVersion` in `main.go`. Test with `go test .`, and the pages with `test/board.js` and `test/focus.js`, and a whole update with `test/update.js` (Node.js with playwright-core; they use Edge).

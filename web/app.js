@@ -308,7 +308,7 @@ function view(name){
 $("#b-timer").prepend(icon("glass")); $("#b-stats").append(icon("stats"));
 $("#b-timer").onclick = () => view(document.body.dataset.view === "focus" ? "board" : "focus"); $("#b-stats").onclick = () => view(document.body.dataset.view === "stats" ? "board" : "stats");
 async function focusOn(p){ try { await ask("project?name=" + encodeURIComponent(p.n)); if (!state.timer.running) await ask("timer?do=play"); view("focus"); } catch (e) { toast(e.message); } }
-{ const pill = () => { const t = state?.timer; if (!t) return; const s = t.ready ? "" : t.done ? "Done" : clock(left(t)), out = $("#b-timer span"); if (out.textContent !== s) out.textContent = s; $("#b-timer").classList.toggle("going", t.running); }; watch(pill); setInterval(pill, 250); }
+{ const pill = () => { const t = state?.timer; if (!t) return; const s = t.ready ? "" : t.done ? "Done" : shown(t), out = $("#b-timer span"); if (out.textContent !== s) out.textContent = s; $("#b-timer").classList.toggle("going", t.running); }; watch(pill); setInterval(pill, 250); }
 
 /* ---------- start */
 (async () => {

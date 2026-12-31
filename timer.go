@@ -25,7 +25,8 @@ const (
 	pomodoro   = 25 * 60
 	shortBreak = 5 * 60
 	longBreak  = 15 * 60
-	rounds     = 4 // to a long break
+	rounds     = 4            // to a long break
+	wholeDay   = 24 * 60 * 60 // a stopwatch nobody stopped does so by itself
 )
 
 // part is a stretch of work without a pause.
@@ -51,6 +52,8 @@ type Timer struct {
 	Quiet   bool      `json:"quiet"`  // no chime
 	Proj    string    `json:"proj"`   // what is being worked on; stays until another is chosen
 	Pomo    bool      `json:"pomo"`   // Pomodoro: a break follows by itself, a longer one after every fourth
+	Open    bool      `json:"open"`   // a stopwatch: it counts up until it's stopped
+	Own     int       `json:"own"`    // the length to go back to after Pomodoro
 	Round   int       `json:"round"`  // how many were done since the last long break
 	Last    time.Time `json:"last"`   // when one was last done; after a long while the count starts over
 }
@@ -91,7 +94,34 @@ func openClock(dir string) *Clock {
 
 func (c *Clock) fresh() {
 	c.t.Phase, c.t.Running, c.t.Done, c.t.Slept, c.t.Parts = focus, false, false, false, nil
-	c.t.Total, c.t.Left = c.t.Length, float64(c.t.Length)
+	c.t.Total = c.t.Length
+	if c.t.Open {
+		c.t.Total = wholeDay
+	}
+	c.t.Left = float64(c.t.Total)
+}
+
+// the ways to work
+const (
+	byTimer = iota
+	byPomodoro
+	byStopwatch
+)
+
+// mode changes the way to work. What was worked until now is kept.
+func (c *Clock) mode(n int) {
+	if c.t.Running {
+		c.stopAt(c.now())
+	}
+	c.keep(false)
+	if c.t.Pomo && c.t.Own >= shortest {
+		c.t.Length = c.t.Own
+	}
+	c.t.Pomo, c.t.Open, c.t.Round, c.t.Break = n == byPomodoro, n == byStopwatch, 0, 0
+	if c.t.Pomo {
+		c.t.Own, c.t.Length = c.t.Length, pomodoro
+	}
+	c.fresh()
 }
 
 func (c *Clock) start() {
@@ -158,6 +188,9 @@ func (c *Clock) do(what string, n int) bool {
 		c.keep(false)
 		c.fresh()
 	case "add": // n seconds more, or less
+		if c.t.Open {
+			break
+		}
 		if c.t.Done || c.ready() {
 			if l := c.t.Length; n > 0 { // to the next round number, up or down
 				c.t.Length = min(longest, (l/step+1)*step)
@@ -178,7 +211,9 @@ func (c *Clock) do(what string, n int) bool {
 		c.t.Left += float64(n)
 		c.t.End = c.t.End.Add(time.Duration(n) * time.Second)
 	case "break": // to follow this focus time
-		c.t.Break = min(longest, max(0, n))
+		if !c.t.Open {
+			c.t.Break = min(longest, max(0, n))
+		}
 	case "break-now":
 		if c.t.Phase == focus && c.t.Break > 0 {
 			if c.t.Running {
@@ -189,13 +224,9 @@ func (c *Clock) do(what string, n int) bool {
 		}
 	case "sound":
 		c.t.Quiet = n == 0
-	case "pomodoro":
-		c.t.Pomo, c.t.Round, c.t.Break = n == 1, 0, 0
-		if c.t.Pomo {
-			c.t.Length = pomodoro
-			if c.t.Done || c.ready() {
-				c.fresh()
-			}
+	case "mode":
+		if ok = n >= byTimer && n <= byStopwatch; ok {
+			c.mode(n)
 		}
 	default:
 		ok = false
@@ -219,6 +250,8 @@ func (c *Clock) length(n int) error {
 	defer c.tell()
 	defer c.mu.Unlock()
 	switch {
+	case c.t.Open:
+		return errors.New("The stopwatch goes on until you stop it.")
 	case c.t.Done || c.ready():
 		c.t.Length = n
 		c.fresh()
@@ -388,5 +421,5 @@ func (c *Clock) state() map[string]any {
 	}
 	return map[string]any{"phase": c.t.Phase, "running": c.t.Running, "done": c.t.Done, "ready": c.ready(), "slept": c.t.Slept,
 		"length": c.t.Length, "total": c.t.Total, "left": c.t.Left, "end": c.t.End.UnixMilli(), "break": c.t.Break,
-		"sound": !c.t.Quiet, "pomo": c.t.Pomo, "round": c.t.Round, "today": today, "project": c.t.Proj, "projects": c.projects(), "log": c.log.Version}
+		"sound": !c.t.Quiet, "pomo": c.t.Pomo, "round": c.t.Round, "open": c.t.Open, "today": today, "project": c.t.Proj, "projects": c.projects(), "log": c.log.Version}
 }
