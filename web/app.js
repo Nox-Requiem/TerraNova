@@ -293,9 +293,12 @@ function drawUps(note){
     h("div", {class: "row start"}, h("button", {type: "button", class: "quiet", disabled: busy, async onclick(e){ e.target.disabled = true; try { const j = await ask("update-look"); drawUps(j.found ? "" : "You have the newest version."); } catch (x) { drawUps(x.message); } }}, "Look now"), h("span", {}, note || (u ? u.error || (busy ? `Getting ${u.version}… ${u.percent}%` : u.stage === "ready" ? `${u.version} is ready.` : `${u.version} is out.`) : `This is version ${state.version}.`))));
   $$("input", box)[1].disabled = !s.checks;
 }
+const topup = TopUpdate({app: "Terra Nova", button: $("#topup"), text: "It's fetched and checked, your board is saved, and Terra Nova opens again.", async look(){ const j = await ask("update-look"); for (let i = 0; j.found && !state.update && i < 20; i++) await new Promise(r => setTimeout(r, 150)); return j.found ? state.update?.version || "" : ""; },
+  async go(){ const u = state.update; if (!u) return; if (!u.easy) return tell("open?url=" + encodeURIComponent(u.page)); await flush(); tell("update"); }});
 let later = "";
 function drawNewer(){
-  const u = state.update, box = $("#newer"), [no, go] = $$("button", box), busy = u?.stage === "getting"; box.hidden = !u || later === u.version + u.stage || busy && state.settings.auto && !u.now; if (box.hidden) return;
+  $("#topup").hidden = !!state.store; const own = state.update?.stage === "getting" && state.settings.auto && !state.update.now; if (!own) topup.is(state.update?.version); topup.busy(state.update?.stage === "getting" ? `Getting it… ${state.update.percent}%` : "");
+  const u = state.update, box = $("#newer"), [no, go] = $$("button", box), busy = u?.stage === "getting"; box.hidden = !u || !u.error && !(busy && u.now); /* that there is one is said by the button at the top (top.js) */ if (box.hidden) return;
   $("p", box).textContent = u.error || (busy ? `Getting Terra Nova ${u.version}… ${u.percent}%` : u.stage === "ready" ? `Terra Nova ${u.version} is ready. It starts the next time you open Terra Nova.` : `Terra Nova ${u.version} is out.`);
   no.hidden = busy; go.hidden = busy; no.onclick = () => { later = u.version + u.stage; box.hidden = true; }; go.textContent = u.easy ? u.stage === "ready" ? "Restart now" : u.error ? "Try again" : "Update" : "See it"; go.onclick = async () => { if (!u.easy) return tell("open?url=" + encodeURIComponent(u.page)); await flush(); tell("update"); };
 }

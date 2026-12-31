@@ -131,3 +131,4 @@ dialog h2{font-size:1.7em;color:var(--acc);margin-bottom:.4em}dialog h3{font-siz
 @media(max-width:1100px){#find{width:7em}#side{width:17.5em}}
 @media(max-width:860px){header{flex-wrap:wrap;gap:.3em .8em}#views{order:3;flex-basis:100%}#tools{margin-left:auto}#page{overflow-y:auto;flex-direction:column}#board{flex:none;overflow:auto visible;max-height:none}#side{width:auto;padding:0 1.1em 1.1em;overflow:visible}#lanes{position:static}.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#topup.news{color:var(--accent,#8fc1ff)}
