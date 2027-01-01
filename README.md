@@ -20,7 +20,7 @@ travel through the lanes: To-Do, Doing, Done, and Daydream for what may come som
 - **A focus timer** with an hourglass: any length you like, Pomodoro rounds, or a stopwatch that
   counts from play to stop, with rain or a soft fire to listen to, and a small
   window of its own that stays on top. Start it from a card or a project.
-- **Statistics** of your time, by day, by hour and by project. Time from Toggl can come along.
+- **Statistics** of your time, by day, by hour and by project.
 - **Undo** for everything, search, and a view of one project or one label. You can clear the whole board too, with a warning first.
 
 <sub>The projects in these pictures are made up.</sub>
