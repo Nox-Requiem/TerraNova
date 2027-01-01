@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	appVersion  = "0.3.2"
+	appVersion  = "0.3.6"
 	firstPort   = 48001
 	folder      = "TerraNovaBoard" // of the settings; "TerraNova" is Solarium's, from when that had this name
 	windowTitle = "Terra Nova · Board"

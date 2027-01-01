@@ -5,7 +5,7 @@
 **A board under the stars for everything you still want to do.** Each project has a row of its own, and its cards
 travel through the lanes: To-Do, Doing, Done, and Daydream for what may come some day. Drag anything anywhere.
 
-![The board: three projects in rows, four lanes, and a to-do list and notes beside them](docs/screenshots/board.jpg)
+![The board: three projects in rows, four lanes of frosted glass with gold lines between them, and a to-do list and notes beside them](docs/screenshots/board.jpg)
 
 | | |
 |---|---|
@@ -15,13 +15,13 @@ travel through the lanes: To-Do, Doing, Done, and Daydream for what may come som
 | **The focus timer,** with sand that really runs. | **Statistics** in your projects' own colors. |
 
 - **Lanes and projects** can be added, renamed, recolored, folded away and dragged into any order.
-- **Ready-made lists** for bringing out an app on Google Play or in the Microsoft Store.
+- **The stars celebrate with you:** they brighten and twinkle when a card reaches Done.
 - **A plain to-do list** with boxes to check, and **notes to self** that you swipe away when you're done.
 - **A focus timer** with an hourglass: any length you like, Pomodoro rounds, or a stopwatch that
   counts from play to stop, with rain or a soft fire to listen to, and a small
   window of its own that stays on top. Start it from a card or a project.
 - **Statistics** of your time, by day, by hour and by project. Time from Toggl can come along.
-- **Undo** for everything, search, and a view of one project or one label.
+- **Undo** for everything, search, and a view of one project or one label. You can clear the whole board too, with a warning first.
 
 <sub>The projects in these pictures are made up.</sub>
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Terra Nova · Board</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0a10">
+<meta name="theme-color" content="#060a12">
 <link rel="icon" href="icon-256.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="focus.css">
@@ -25,7 +25,7 @@
   </div>
 </header>
 <div id="page">
-  <main id="board" aria-label="Your board"><div id="wide"><div id="lanes"></div><div id="rows"></div></div></main>
+  <main id="board" aria-label="Your board"><div id="wide"><div id="panes" aria-hidden="true"></div><div id="lanes"></div><div id="rows"></div></div></main>
   <aside id="side" aria-label="To-do list and notes">
     <section class="sheet" id="todo"><h2>To-do</h2><form><input maxlength="500" placeholder="Something to do" aria-label="Something to do" autocomplete="off"><button class="ic" title="Add" aria-label="Add"></button></form><ul id="todos" data-sort="todo"></ul><p class="foot"><span></span><button type="button" class="quiet">Clear checked</button></p></section>
     <section class="sheet" id="notes"><h2>Notes to self</h2><form><textarea rows="2" maxlength="5000" placeholder="Write yourself a note" aria-label="Write yourself a note"></textarea></form><ul id="noted"></ul><p class="foot"><span></span><button type="button" class="quiet">Clear all</button></p></section>

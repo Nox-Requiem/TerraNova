@@ -1,13 +1,14 @@
 /* How Terra Nova looks: ready-made themes, your own colors, and the sky or the old paper behind the board.
-   bg: the night itself, pan: cards and panels, ink: letters, acc: buttons and titles, a and b: the two glows. */
+   bg: the night itself, pan: cards and panels, ink: letters, acc: buttons and titles, a and b: the two glows,
+   rail: the lines between the lanes, if they aren't to have the color of the buttons. */
 const THEMES = {
   "Dark academia": {
     observatory: {n: "The observatory", s: "sky", chart: 1, bg: "#0b0a10", pan: "#1b1720", ink: "#efe6d4", acc: "#d9b06a", a: "#6b4a2c", b: "#3d3f78"},
     library: {n: "Library after dark", s: "sky", chart: 1, bg: "#0f0a07", pan: "#231812", ink: "#f0e3cc", acc: "#d6a25c", a: "#7a4a24", b: "#4a2f3a"},
-    oxblood: {n: "Oxblood leather", s: "sky", chart: 1, bg: "#0f0708", pan: "#271215", ink: "#f3e2d8", acc: "#d99a7a", a: "#7c2530", b: "#4b3550"},
+    oxblood: {n: "Red sky", s: "sky", chart: 1, bg: "#0f0708", pan: "#271215", ink: "#f3e2d8", acc: "#d99a7a", a: "#7c2530", b: "#4b3550"},
     ivy: {n: "Ivy hall", s: "sky", chart: 1, bg: "#070d0a", pan: "#13211a", ink: "#ebe8d6", acc: "#c9b56e", a: "#2f5d41", b: "#4c5a38"},
-    inkwell: {n: "Inkwell", s: "sky", chart: 1, bg: "#060a12", pan: "#121b2b", ink: "#e9e5d8", acc: "#c9b083", a: "#24426f", b: "#4f4468"},
-    raven: {n: "Raven", s: "sky", chart: 1, bg: "#070709", pan: "#17171b", ink: "#e9e7e2", acc: "#b9b3a6", a: "#3b3d4a", b: "#4b4038"},
+    inkwell: {n: "Inkwell", s: "sky", chart: 1, bg: "#060a12", pan: "#121b2b", ink: "#e9e5d8", acc: "#c9b083", a: "#24426f", b: "#4f4468", rail: "#d4a548"},
+    raven: {n: "Raven", s: "sky", chart: 1, bg: "#070709", pan: "#17171b", ink: "#e9e7e2", acc: "#b9b3a6", a: "#3b3d4a", b: "#4b4038", rail: "#d4a548"},
     absinthe: {n: "Poison garden", s: "sky", chart: 1, bg: "#080b08", pan: "#171d16", ink: "#e8ead8", acc: "#b4c878", a: "#46592a", b: "#51305c"},
     lavender: {n: "Dried lavender", s: "sky", chart: 1, bg: "#0c0a10", pan: "#1f1a28", ink: "#ece5ee", acc: "#c8aad8", a: "#5b4378", b: "#6b4d43"}},
   "Night sky": {
@@ -31,7 +32,7 @@ const THEMES = {
 const FONTS = {garamond: ["Bookish", "Garamond,Georgia,serif", "Fell,Garamond,Georgia,serif", 1], plain: ["Plain", "Inter,Segoe UI,sans-serif", "Inter,Segoe UI,sans-serif", .86], easy: ["Easy to read", "Atkinson,Segoe UI,sans-serif", "Atkinson,Segoe UI,sans-serif", .92], mixed: ["Plain with old titles", "Inter,Segoe UI,sans-serif", "Fell,Georgia,serif", .86]};
 
 const Look = (() => {
-  const BASE = {theme: "raven", mine: null, own: [], font: "garamond", size: 100, solid: 78, bright: 75, stars: true, move: true, chart: true}, KEYS = ["bg", "pan", "ink", "acc", "a", "b"];
+  const BASE = {theme: "inkwell", mine: null, own: [], font: "garamond", size: 100, solid: 78, bright: 75, stars: true, move: true, chart: true}, KEYS = ["bg", "pan", "ink", "acc", "a", "b"];
   let set = {...BASE}, cur;
   const all = () => Object.assign({}, ...Object.values(THEMES), Object.fromEntries(set.own.map(t => [t.id, t])));
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
@@ -44,6 +45,7 @@ const Look = (() => {
   function theme(){
     const t = {...THEMES["Dark academia"].observatory, chart: 0, ...(all()[set.theme] || THEMES["Dark academia"].observatory), ...set.mine};
     for (const k of KEYS) if (!/^#[0-9a-f]{6}$/i.test(t[k])) t[k] = THEMES["Dark academia"].observatory[k];
+    if (set.mine?.acc || !/^#[0-9a-f]{6}$/i.test(t.rail)) t.rail = t.acc; // a color someone chose goes for the lines too
     return t;
   }
   function dress(){
@@ -53,7 +55,7 @@ const Look = (() => {
     p("bg", t.bg); p("ink", ink); p("soft", read(mix(ink, t.pan, .32), light ? mix(t.pan, t.bg, .5) : seen, 4.6)); p("acc", acc); p("on", con("#ffffff", acc) > con("#100c08", acc) ? "#ffffff" : "#100c08");
     p("top", read(light ? t.ink : mix(t.ink, t.bg, .05), t.bg, 7)); p("topacc", read(t.acc, t.bg, 4.5));
     p("card", al(light ? t.pan : mix(t.pan, "#ffffff", .035), Math.min(1, o + .1))); p("pan", al(mix(t.pan, t.bg, .35), Math.min(1, o * .84))); p("full", mix(t.pan, t.bg, .12));
-    p("line", al(ink, light ? .22 : .15)); p("rule", al(acc, .5)); p("hov", al(ink, .09)); p("field", light ? al("#ffffff", .5) : al("#000000", .3));
+    p("glass", al(mix(t.pan, t.bg, .2), o * .62)); p("sheen", al("#ffffff", light ? .42 : .11)); p("rim", al("#ffffff", light ? .85 : .26)); p("line", al(ink, light ? .22 : .15)); p("rule", al(acc, .5)); p("rail", t.rail); p("railhi", mix(t.rail, "#ffffff", light ? .3 : .55)); p("raillo", mix(t.rail, "#000000", light ? .15 : .45)); p("hov", al(ink, .09)); p("field", light ? al("#ffffff", .5) : al("#000000", .3));
     p("body", f[1]); p("head", f[2]); p("fs", 19 * f[3] * set.size / 100 + "px"); p("shade", light ? "0 2px 8px #40302028" : "0 3px 12px #0008");
     document.querySelector("meta[name=theme-color]").content = t.bg;
     clearTimeout(soon); soon = setTimeout(paint, stars ? 60 : 0);
@@ -61,13 +63,13 @@ const Look = (() => {
 
   /* ---- what's behind the board */
   const back = document.querySelector("#sky"), live = document.querySelector("#live"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let W, H, D, soon, stars = null, fall = null, next = 6000, last = 0, lit = false;
+  let W, H, D, soon, stars = null, fall = null, next = 6000, last = 0, lit = false, party = -1e9;
   const N = 256, P = (() => { let s = 7919; return Float32Array.from({length: N * N}, () => (s = s * 16807 % 2147483647) / 2147483647); })();
   const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const a = (j & 255) * N, b = (j + 1 & 255) * N, c = i & 255, d = i + 1 & 255; return (P[a + c] * (1 - u) + P[a + d] * u) * (1 - v) + (P[b + c] * (1 - u) + P[b + d] * u) * v; };
   const fbm = (x, y, n) => { let s = 0, a = .5; for (let i = 0; i < n; i++) { s += a * noise(x, y); x = x * 2.03 + 17.1; y = y * 2.01 + 9.7; a *= .5; } return s / (1 - .5 ** n); };
   function scene(c, w, h, t, o){
     const x = c.getContext("2d"), k = Math.max(1, Math.round(Math.max(w, h) / 520)), U = Math.ceil(w / k), V = Math.ceil(h / k), q = document.createElement("canvas"); q.width = U; q.height = V;
-    const y = q.getContext("2d"), I = y.createImageData(U, V), d = I.data, bg = rgb(t.bg), A = rgb(t.a), B = rgb(t.b), S = 1 / Math.max(U, V), br = o.bright / 75, paper = t.s === "paper", out = [];
+    const y = q.getContext("2d"), I = y.createImageData(U, V), d = I.data, bg = rgb(t.bg), A = rgb(t.a), B = rgb(t.b), S = 1 / Math.max(U, V), br = o.bright / 75, paper = t.s === "paper", out = []; out.more = [];
     for (let j = 0, e = 0; j < V; j++) for (let i = 0; i < U; i++, e += 4) {
       const X = i * S, Y = j * S; let m;
       if (paper) {
@@ -91,6 +93,7 @@ const Look = (() => {
         const col = tint < .24 ? "196,214,255" : tint < .4 ? "255,226,190" : "255,252,246", a = .14 + R() * .24 + f * .8;
         x.fillStyle = `rgba(${col},${Math.min(1, a)})`; const r1 = z * (.42 + f * .6); x.beginPath(); x.arc(X, Y, r1, 0, 6.3); x.fill();
         if (f > .35) { const G = x.createRadialGradient(X, Y, 0, X, Y, r1 * 6); G.addColorStop(0, `rgba(${col},${f * .26})`); G.addColorStop(1, `rgba(${col},0)`); x.fillStyle = G; x.fillRect(X - 9 * r1, Y - 9 * r1, 18 * r1, 18 * r1); out.push([X, Y, f, col, R() * 6.3, .4 + R()]); }
+        if (f > .04) out.more.push([X, Y, f, col, X * 7.3 + Y * 3.1, .7 + (X * 1.7 + Y) % 1 * .8]); // these join in when something is done
       }
     }
     if (t.chart && o.chart) engrave(x, w, h, t, z, paper);
@@ -120,14 +123,30 @@ const Look = (() => {
     D = Math.min(2, devicePixelRatio || 1); W = back.width = live.width = Math.max(1, innerWidth * D | 0); H = back.height = live.height = Math.max(1, innerHeight * D | 0);
     stars = scene(back, W, H, cur, {...set, d: D}); fall = null;
   }
+  /* something is done: for some five seconds the stars shine brightly and twinkle */
+  const joy = t => { const s = (t - party) / 1000; if (s < 0 || s > 5) return 0; if (s < .35) return s / .35; const f = Math.max(0, (s - 2.2) / 2.8); return 1 - f * f * (3 - 2 * f); };
+  const glows = {};
+  function glow(col){ // a pinpoint with its light around it, drawn once for each color
+    if (glows[col]) return glows[col];
+    const c = glows[col] = document.createElement("canvas"); c.width = c.height = 64;
+    const x = c.getContext("2d"), G = x.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [at, a] of [[0, 1], [.07, .95], [.14, .42], [.3, .14], [.6, .035], [1, 0]]) G.addColorStop(at, `rgba(${col},${a})`);
+    x.fillStyle = G; x.fillRect(0, 0, 64, 64); return c;
+  }
+  function shine(x, t, j, steady){
+    x.save(); x.globalCompositeOperation = "lighter";
+    for (const [X, Y, m, c, p, v] of stars?.more || []) { const w = steady ? .6 : .18 + .82 * (.5 + .5 * Math.sin(p + t / 1000 * v * 9)) ** 2, r = D * (7 + 15 * Math.sqrt(m)) * (.75 + .25 * w); x.globalAlpha = Math.min(1, j * w * (.6 + m)); x.drawImage(glow(c), X - r, Y - r, 2 * r, 2 * r); }
+    x.restore();
+  }
   // a few stars twinkle, and now and then one falls. Slowly, and not at all while the window is hidden
   function tick(t){
     requestAnimationFrame(tick);
-    const on = set.move && set.stars && cur.s === "sky" && !calm.matches && !document.hidden;
-    if (t - last < (fall ? 16 : 90)) return;
+    const sky = set.stars && cur.s === "sky" && !document.hidden, on = sky && set.move && !calm.matches, j = sky ? joy(t) : 0;
+    if (t - last < (fall || j ? 15 : 90)) return;
     const dt = Math.min(90, t - last), x = live.getContext("2d"); last = t;
     if (lit) x.clearRect(0, 0, W, H);
-    if (!(lit = on)) return;
+    if (!(lit = on || j > 0)) return;
+    if (j) shine(x, t, j, !on); // without twinkling for those who want it still
+    if (!on) return;
     for (const [X, Y, m, c, p, v] of stars || []) { const a = Math.max(0, Math.sin(p + t / 900 * v)) ** 3 * m * .7; if (a < .03) continue; const r = D * (3 + m * 6), G = x.createRadialGradient(X, Y, 0, X, Y, r); G.addColorStop(0, `rgba(${c},${a})`); G.addColorStop(.22, `rgba(${c},${a * .3})`); G.addColorStop(1, `rgba(${c},0)`); x.fillStyle = G; x.fillRect(X - r, Y - r, 2 * r, 2 * r); }
     if (!fall && t > next) { const s = Math.random() < .5 ? 1 : -1; fall = {x: W * (.15 + Math.random() * .7), y: H * Math.random() * .35, vx: s * W * (.3 + Math.random() * .2), vy: H * (.2 + Math.random() * .2), t: 0}; next = t + 16e3 + Math.random() * 3e4; }
     if (fall) { const f = fall; f.t += dt / 1000; const k = Math.sin(Math.min(1, f.t / .9) * Math.PI), X = f.x + f.vx * f.t, Y = f.y + f.vy * f.t, G = x.createLinearGradient(X, Y, X - f.vx * .2, Y - f.vy * .2); G.addColorStop(0, `rgba(255,248,230,${.85 * k})`); G.addColorStop(1, "rgba(200,190,170,0)"); x.strokeStyle = G; x.lineWidth = 1.3 * D; x.lineCap = "round"; x.beginPath(); x.moveTo(X, Y); x.lineTo(X - f.vx * .2, Y - f.vy * .2); x.stroke(); if (f.t > .9) fall = null; }
@@ -143,5 +162,6 @@ const Look = (() => {
   return {
     get set(){ return set; }, theme, sample, all,
     load(v){ set = {...BASE}; for (const k in BASE) if (v && typeof v[k] === typeof BASE[k] && v[k] !== null) set[k] = v[k]; set.own = Array.isArray(set.own) ? set.own.filter(t => t && t.id && t.n) : []; dress(); },
-    change(o){ Object.assign(set, o); dress(); }, start(){ requestAnimationFrame(tick); }};
+    change(o){ Object.assign(set, o); dress(); },
+    cheer(){ const t = performance.now(); party = t - joy(t) * 350; }, /* again while it still shines: it goes on from there */ start(){ requestAnimationFrame(tick); }};
 })();
